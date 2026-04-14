@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赵.dev — AI · 自媒体 · 电商</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --black:#0a0a0a;--white:#f5f3ee;--accent:#ff4d00;--accent2:#00e5a0;
+  --gray:#888;--card-bg:#111;--border:#222;--border2:#2a2a2a;
+  --admin-bg:#0d0d0d;--admin-sidebar:#111;
+}
+body{background:var(--black);color:var(--white);font-family:'Noto Sans SC',sans-serif;overflow-x:hidden;}
+
+#site-view,#admin-view{display:none;}
+#site-view.active,#admin-view.active{display:block;}
+
+nav{position:sticky;top:0;z-index:100;padding:20px 48px;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(12px);background:rgba(10,10,10,.85);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;}
+.nav-logo span{color:var(--accent);}
+.nav-links{display:flex;gap:28px;align-items:center;}
+.nav-links a{color:var(--gray);text-decoration:none;font-size:13px;transition:color .2s;}
+.nav-links a:hover{color:var(--white);}
+.nav-badge{background:var(--accent);color:#fff;font-size:11px;padding:4px 12px;border-radius:20px;}
+.admin-btn{background:transparent;border:1px solid var(--border2);color:var(--gray);padding:7px 16px;border-radius:4px;font-size:12px;cursor:pointer;font-family:'Noto Sans SC',sans-serif;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.admin-btn:hover{border-color:var(--accent);color:var(--accent);}
+.admin-btn svg{width:13px;height:13px;}
+
+.hero{min-height:85vh;display:flex;align-items:center;padding:80px 48px;position:relative;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,77,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,77,0,.05) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,#000 40%,transparent 100%);}
+.hero-content{position:relative;z-index:1;max-width:800px;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(255,77,0,.1);border:1px solid rgba(255,77,0,.3);color:var(--accent);font-size:12px;padding:6px 14px;border-radius:20px;margin-bottom:28px;letter-spacing:.08em;}
+.hero-tag::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.5);}}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(48px,7vw,88px);font-weight:800;line-height:.95;letter-spacing:-3px;margin-bottom:24px;}
+.hero h1 em{font-style:normal;color:var(--accent);}
+.hero h1 .ghost{color:transparent;-webkit-text-stroke:1px rgba(245,243,238,.25);}
+.hero-desc{font-size:15px;color:var(--gray);line-height:1.85;max-width:440px;margin-bottom:40px;font-weight:300;}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;}
+.btn-p{background:var(--accent);color:#fff;padding:13px 30px;border:none;border-radius:4px;font-size:14px;font-weight:500;cursor:pointer;font-family:'Noto Sans SC',sans-serif;transition:all .2s;}
+.btn-p:hover{background:#e64400;transform:translateY(-2px);}
+.btn-s{background:transparent;color:var(--white);padding:13px 30px;border:1px solid var(--border2);border-radius:4px;font-size:14px;cursor:pointer;font-family:'Noto Sans SC',sans-serif;transition:all .2s;}
+.btn-s:hover{border-color:var(--white);}
+
+.marquee-wrap{padding:20px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;}
+.marquee-track{display:flex;gap:40px;animation:scroll 22s linear infinite;white-space:nowrap;}
+.marquee-item{font-family:'Syne',sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gray);display:flex;align-items:center;gap:20px;}
+.marquee-dot{width:4px;height:4px;background:var(--accent);border-radius:50%;flex-shrink:0;}
+@keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+.section{padding:80px 48px;}
+.sec-label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;}
+.sec-title{font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,48px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:40px;}
+.sec-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px;}
+.sec-header .sec-title{margin-bottom:0;}
+
+.content-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;}
+.content-card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:transform .3s,border-color .3s;}
+.content-card:hover{transform:translateY(-3px);border-color:rgba(255,77,0,.35);}
+.card-thumb{height:170px;background:linear-gradient(135deg,#111,#1a1a1a);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.card-thumb-placeholder{font-size:40px;opacity:.3;}
+.card-category-badge{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.7);border:1px solid var(--border2);color:var(--accent);font-size:10px;padding:3px 10px;border-radius:3px;letter-spacing:.1em;text-transform:uppercase;backdrop-filter:blur(4px);}
+.card-body{padding:20px;}
+.card-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px;line-height:1.3;}
+.card-desc{font-size:13px;color:var(--gray);line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card-meta{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+.card-date{font-size:11px;color:var(--gray);}
+.card-tag{font-size:11px;padding:3px 8px;border:1px solid var(--border2);border-radius:3px;color:var(--gray);}
+
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;}
+.video-card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:transform .3s,border-color .3s;cursor:pointer;}
+.video-card:hover{transform:translateY(-3px);border-color:rgba(255,77,0,.35);}
+.video-thumb{height:158px;background:#111;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.video-play{position:absolute;width:44px;height:44px;background:rgba(255,77,0,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .2s;}
+.video-card:hover .video-play{transform:scale(1.1);}
+.video-play svg{width:16px;height:16px;fill:white;margin-left:3px;}
+.video-duration{position:absolute;bottom:8px;right:10px;background:rgba(0,0,0,.75);font-size:11px;padding:2px 7px;border-radius:3px;}
+.video-body{padding:16px;}
+.video-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:6px;line-height:1.35;}
+.video-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--gray);}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--gray);}
+.empty-state svg{width:48px;height:48px;margin:0 auto 16px;opacity:.3;display:block;}
+.empty-state p{font-size:14px;}
+
+.contact-section{background:#0d0d0d;padding:80px 48px;text-align:center;}
+.contact-title{font-family:'Syne',sans-serif;font-size:clamp(36px,5vw,64px);font-weight:800;letter-spacing:-2px;margin-bottom:16px;}
+.contact-sub{font-size:15px;color:var(--gray);margin-bottom:40px;}
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:640px;margin:0 auto;}
+.contact-item{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:20px;transition:border-color .2s;}
+.contact-item:hover{border-color:rgba(255,77,0,.4);}
+.contact-platform{font-size:12px;color:var(--gray);margin-bottom:4px;}
+.contact-handle{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+footer{padding:28px 48px;border-top:1px solid var(--border);display:flex;justify-content:space-between;}
+footer span{font-size:12px;color:var(--gray);}
+footer span em{color:var(--accent);font-style:normal;}
+
+/* ADMIN */
+#admin-view{min-height:100vh;}
+.admin-layout{display:flex;min-height:100vh;}
+.admin-sidebar{width:220px;background:var(--admin-sidebar);border-right:1px solid var(--border);padding:24px 0;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.admin-logo{padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:16px;}
+.admin-logo h2{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;}
+.admin-logo h2 span{color:var(--accent);}
+.admin-logo p{font-size:11px;color:var(--gray);margin-top:2px;}
+.admin-nav{list-style:none;padding:0 10px;}
+.admin-nav li{margin-bottom:2px;}
+.admin-nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;color:var(--gray);text-decoration:none;font-size:13px;transition:all .2s;cursor:pointer;}
+.admin-nav a:hover,.admin-nav a.active{background:rgba(255,77,0,.1);color:var(--white);}
+.admin-nav a.active{border-left:2px solid var(--accent);}
+.admin-nav a svg{width:15px;height:15px;flex-shrink:0;}
+.admin-nav .nav-section{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#444;padding:16px 12px 6px;font-weight:500;}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);margin-top:auto;}
+.back-to-site{display:flex;align-items:center;gap:8px;color:var(--gray);font-size:12px;cursor:pointer;transition:color .2s;background:none;border:none;font-family:'Noto Sans SC',sans-serif;padding:0;}
+.back-to-site:hover{color:var(--white);}
+
+.admin-main{flex:1;background:var(--admin-bg);overflow-y:auto;}
+.admin-topbar{padding:20px 32px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--admin-bg);z-index:10;}
+.admin-topbar h1{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+.topbar-actions{display:flex;gap:10px;}
+.btn-add{background:var(--accent);color:#fff;border:none;padding:9px 20px;border-radius:4px;font-size:13px;cursor:pointer;font-family:'Noto Sans SC',sans-serif;display:flex;align-items:center;gap:6px;transition:background .2s;}
+.btn-add:hover{background:#e64400;}
+.btn-add svg{width:14px;height:14px;}
+
+.admin-content{padding:28px 32px;}
+.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.stat-card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:20px;}
+.stat-card .num{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;}
+.stat-card .num span{color:var(--accent);}
+.stat-card .label{font-size:12px;color:var(--gray);margin-top:4px;}
+
+.admin-table-wrap{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.table-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.table-header h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.table-search{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:4px;padding:7px 12px;color:var(--white);font-size:12px;outline:none;font-family:'Noto Sans SC',sans-serif;width:200px;}
+.table-search::placeholder{color:#444;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);padding:12px 20px;border-bottom:1px solid var(--border);font-weight:500;}
+td{padding:14px 20px;border-bottom:1px solid rgba(34,34,34,.5);font-size:13px;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.status-badge{font-size:11px;padding:3px 10px;border-radius:20px;display:inline-block;}
+.status-pub{background:rgba(0,229,160,.1);color:var(--accent2);border:1px solid rgba(0,229,160,.3);}
+.status-draft{background:rgba(255,255,255,.05);color:var(--gray);border:1px solid var(--border);}
+.row-actions{display:flex;gap:8px;}
+.btn-edit,.btn-del{background:none;border:1px solid var(--border);padding:5px 12px;border-radius:3px;font-size:11px;cursor:pointer;font-family:'Noto Sans SC',sans-serif;transition:all .2s;}
+.btn-edit{color:var(--gray);}
+.btn-edit:hover{border-color:var(--accent);color:var(--accent);}
+.btn-del{color:var(--gray);}
+.btn-del:hover{border-color:#e24b4a;color:#e24b4a;}
+.thumb-preview{width:52px;height:36px;border-radius:4px;background:#1a1a1a;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.td-title{display:flex;align-items:center;gap:12px;}
+.td-title-text{font-weight:500;}
+.td-title-sub{font-size:11px;color:var(--gray);margin-top:2px;}
+.cat-chip{font-size:11px;padding:2px 8px;background:rgba(255,77,0,.08);border:1px solid rgba(255,77,0,.2);color:var(--accent);border-radius:3px;}
+
+.admin-tabs{display:flex;gap:0;margin-bottom:24px;border-bottom:1px solid var(--border);}
+.admin-tab{background:none;border:none;padding:10px 20px;font-size:13px;color:var(--gray);cursor:pointer;font-family:'Noto Sans SC',sans-serif;border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-1px;}
+.admin-tab.active{color:var(--white);border-bottom-color:var(--accent);}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:#161616;border:1px solid var(--border);border-radius:10px;width:100%;max-width:580px;max-height:88vh;overflow-y:auto;}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.modal-header h3{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;}
+.modal-close{background:none;border:none;color:var(--gray);font-size:22px;cursor:pointer;line-height:1;transition:color .2s;}
+.modal-close:hover{color:var(--white);}
+.modal-body{padding:24px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group.full{grid-column:1/-1;}
+.form-label{font-size:12px;color:var(--gray);letter-spacing:.05em;}
+.form-input,.form-select,.form-textarea{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:4px;padding:10px 12px;color:var(--white);font-size:13px;outline:none;font-family:'Noto Sans SC',sans-serif;transition:border-color .2s;width:100%;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);}
+.form-input::placeholder,.form-textarea::placeholder{color:#444;}
+.form-textarea{resize:vertical;min-height:90px;line-height:1.6;}
+.form-select option{background:#161616;}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;}
+.btn-cancel{background:transparent;border:1px solid var(--border);color:var(--gray);padding:9px 20px;border-radius:4px;font-size:13px;cursor:pointer;font-family:'Noto Sans SC',sans-serif;}
+.btn-save{background:var(--accent);border:none;color:#fff;padding:9px 24px;border-radius:4px;font-size:13px;cursor:pointer;font-family:'Noto Sans SC',sans-serif;font-weight:500;transition:background .2s;}
+.btn-save:hover{background:#e64400;}
+
+.toast{position:fixed;bottom:24px;right:24px;background:#161616;border:1px solid var(--border);border-left:3px solid var(--accent2);padding:12px 20px;border-radius:6px;font-size:13px;z-index:2000;transform:translateY(80px);opacity:0;transition:all .3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+.admin-panel{display:none;}
+.admin-panel.active{display:block;}
+
+.hero-editor{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:24px;}
+.hero-preview{background:#0a0a0a;border:1px solid var(--border2);border-radius:6px;padding:32px;margin-top:20px;position:relative;overflow:hidden;}
+.hero-preview::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,77,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,77,0,.04) 1px,transparent 1px);background-size:40px 40px;}
+.hero-preview-content{position:relative;z-index:1;}
+.preview-h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1;}
+.preview-h1 em{font-style:normal;color:var(--accent);}
+.preview-desc{font-size:13px;color:var(--gray);margin-top:10px;}
+
+@media(max-width:768px){
+  nav,.section,.hero,footer,.contact-section{padding-left:20px;padding-right:20px;}
+  .contact-grid{grid-template-columns:1fr 1fr;}
+  .admin-stats{grid-template-columns:1fr 1fr;}
+  .hero{padding-top:90px;}
+}
+</style>
+</head>
+<body>
+
+<!-- FRONTEND -->
+<div id="site-view" class="active">
+  <nav>
+    <div class="nav-logo">赵<span>.</span>dev</div>
+    <div class="nav-links">
+      <a href="#sec-content">内容</a>
+      <a href="#sec-video">视频</a>
+      <a href="#sec-contact">联系</a>
+      <button class="admin-btn" onclick="enterAdmin()">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a2 2 0 0 1 2 2v1h1.5A1.5 1.5 0 0 1 13 5.5v8A1.5 1.5 0 0 1 11.5 15h-7A1.5 1.5 0 0 1 3 13.5v-8A1.5 1.5 0 0 1 4.5 4H6V3a2 2 0 0 1 2-2zm0 1a1 1 0 0 0-1 1v1h2V3a1 1 0 0 0-1-1z"/></svg>
+        管理后台
+      </button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-tag" id="site-tag">技术开发者 & 内容创作者</div>
+      <h1 id="site-hero-title">构建未来<br><span class="ghost">用 <em>AI</em> 重塑</span><br><span class="ghost">内容与商业</span></h1>
+      <p class="hero-desc" id="site-hero-desc">技术出身，深耕 AI 工具应用与自媒体创作，同步布局电商赛道。用开发者思维做内容，用产品视角做商业。</p>
+      <div class="hero-ctas">
+        <button class="btn-p">了解我 →</button>
+        <button class="btn-s" onclick="document.getElementById('sec-contact').scrollIntoView({behavior:'smooth'})">寻求合作</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee-wrap"><div class="marquee-track" id="marquee-track"></div></div>
+
+  <div class="section" id="sec-content">
+    <div class="sec-header">
+      <div><div class="sec-label">内容创作</div><div class="sec-title">最新文章</div></div>
+    </div>
+    <div class="content-grid" id="content-list">
+      <div class="empty-state" style="grid-column:1/-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+        <p>暂无内容，前往后台添加文章</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="background:#0d0d0d;" id="sec-video">
+    <div class="sec-header">
+      <div><div class="sec-label">视频创作</div><div class="sec-title">视频合集</div></div>
+    </div>
+    <div class="video-grid" id="video-list">
+      <div class="empty-state" style="grid-column:1/-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><polygon points="23,7 16,12 23,17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <p>暂无视频，前往后台添加</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="contact-section" id="sec-contact">
+    <div class="contact-title">一起<br>做点什么</div>
+    <p class="contact-sub" id="site-contact-sub">欢迎洽谈 AI 工具合作、内容联创、电商资源互换</p>
+    <div class="contact-grid" id="contact-grid"></div>
+  </div>
+
+  <footer><span>© 2026 赵 · 版权所有</span><span>用 <em>AI</em> 构建，持续迭代</span></footer>
+</div>
+
+<!-- ADMIN -->
+<div id="admin-view">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-logo"><h2>赵<span>.</span>CMS</h2><p>网站管理后台</p></div>
+      <ul class="admin-nav">
+        <li class="nav-section">概览</li>
+        <li><a onclick="showPanel('dashboard')" id="nav-dashboard" class="active">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h2A1.5 1.5 0 0 1 5 1.5v2A1.5 1.5 0 0 1 3.5 5h-2A1.5 1.5 0 0 1 0 3.5zm5.5 0A1.5 1.5 0 0 1 7 0h2a1.5 1.5 0 0 1 1.5 1.5v2A1.5 1.5 0 0 1 9 5H7a1.5 1.5 0 0 1-1.5-1.5zm5.5 0A1.5 1.5 0 0 1 12.5 0h2A1.5 1.5 0 0 1 16 1.5v2A1.5 1.5 0 0 1 14.5 5h-2A1.5 1.5 0 0 1 11 3.5zm-11 5A1.5 1.5 0 0 1 1.5 5h2A1.5 1.5 0 0 1 5 6.5v2A1.5 1.5 0 0 1 3.5 10h-2A1.5 1.5 0 0 1 0 8.5zm5.5 0A1.5 1.5 0 0 1 7 5h2a1.5 1.5 0 0 1 1.5 1.5v2A1.5 1.5 0 0 1 9 10H7a1.5 1.5 0 0 1-1.5-1.5zm5.5 0A1.5 1.5 0 0 1 12.5 5h2A1.5 1.5 0 0 1 16 6.5v2A1.5 1.5 0 0 1 14.5 10h-2A1.5 1.5 0 0 1 11 8.5z"/></svg>控制台</a></li>
+        <li class="nav-section">内容管理</li>
+        <li><a onclick="showPanel('articles')" id="nav-articles">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1L14 5.5z"/></svg>文章管理</a></li>
+        <li><a onclick="showPanel('videos')" id="nav-videos">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 1a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm4 0v6h8V1zm8 8H4v6h8zM1 1v2h2V1zm2 3H1v2h2zM1 7v2h2V7zm2 3H1v2h2zm-2 3v2h2v-2zM15 1h-2v2h2zm-2 3v2h2V4zm2 3h-2v2h2zm-2 3v2h2v-2zm2 3h-2v2h2z"/></svg>视频管理</a></li>
+        <li class="nav-section">网站配置</li>
+        <li><a onclick="showPanel('settings')" id="nav-settings">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.892 3.433-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52z"/></svg>基本设置</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <button class="back-to-site" onclick="exitAdmin()">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm3.5 7.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/></svg>
+          返回网站
+        </button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <!-- Dashboard -->
+      <div class="admin-panel active" id="panel-dashboard">
+        <div class="admin-topbar"><h1>控制台</h1></div>
+        <div class="admin-content">
+          <div class="admin-stats">
+            <div class="stat-card"><div class="num" id="stat-articles">0</div><div class="label">篇文章</div></div>
+            <div class="stat-card"><div class="num" id="stat-videos">0</div><div class="label">个视频</div></div>
+            <div class="stat-card"><div class="num">3<span>+</span></div><div class="label">核心领域</div></div>
+            <div class="stat-card"><div class="num" style="font-size:18px;padding-top:6px;">开放</div><div class="label">合作状态</div></div>
+          </div>
+          <div class="admin-table-wrap">
+            <div class="table-header"><h3>快速操作</h3></div>
+            <div style="padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+              <button class="btn-add" style="justify-content:center;padding:16px;" onclick="showPanel('articles');openArticleModal()">
+                <svg viewBox="0 0 16 16" fill="currentColor" width="16" height="16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
+                新建文章
+              </button>
+              <button class="btn-add" style="justify-content:center;padding:16px;background:#161616;border:1px solid var(--border);" onclick="showPanel('videos');openVideoModal()">
+                <svg viewBox="0 0 16 16" fill="currentColor" width="16" height="16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
+                添加视频
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Articles -->
+      <div class="admin-panel" id="panel-articles">
+        <div class="admin-topbar">
+          <h1>文章管理</h1>
+          <button class="btn-add" onclick="openArticleModal()">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
+            新建文章
+          </button>
+        </div>
+        <div class="admin-content">
+          <div class="admin-table-wrap">
+            <div class="table-header">
+              <h3>全部文章 <span id="article-count" style="color:var(--gray);font-weight:400;font-size:13px;"></span></h3>
+              <input class="table-search" placeholder="搜索文章..." oninput="filterArticles(this.value)">
+            </div>
+            <table><thead><tr><th>标题</th><th>分类</th><th>状态</th><th>日期</th><th>操作</th></tr></thead>
+            <tbody id="article-tbody"></tbody></table>
+            <div id="article-empty" class="empty-state" style="display:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+              <p>还没有文章，点击右上角新建</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Videos -->
+      <div class="admin-panel" id="panel-videos">
+        <div class="admin-topbar">
+          <h1>视频管理</h1>
+          <button class="btn-add" onclick="openVideoModal()">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
+            添加视频
+          </button>
+        </div>
+        <div class="admin-content">
+          <div class="admin-tabs">
+            <button class="admin-tab active" onclick="filterVideos('all',this)">全部</button>
+            <button class="admin-tab" onclick="filterVideos('AI',this)">AI</button>
+            <button class="admin-tab" onclick="filterVideos('电商',this)">电商</button>
+            <button class="admin-tab" onclick="filterVideos('教程',this)">教程</button>
+          </div>
+          <div class="admin-table-wrap">
+            <div class="table-header">
+              <h3>视频列表 <span id="video-count" style="color:var(--gray);font-weight:400;font-size:13px;"></span></h3>
+            </div>
+            <table><thead><tr><th>视频</th><th>平台</th><th>分类</th><th>时长</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="video-tbody"></tbody></table>
+            <div id="video-empty" class="empty-state" style="display:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><polygon points="23,7 16,12 23,17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              <p>还没有视频，点击右上角添加</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="admin-panel" id="panel-settings">
+        <div class="admin-topbar"><h1>基本设置</h1><button class="btn-add" onclick="saveSettings()">保存设置</button></div>
+        <div class="admin-content">
+          <div class="hero-editor">
+            <h3 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:20px;">首页 Hero 区域</h3>
+            <div class="form-grid">
+              <div class="form-group full"><label class="form-label">状态标签</label><input class="form-input" id="set-tag" placeholder="例：技术开发者 & 内容创作者"></div>
+              <div class="form-group full"><label class="form-label">主标题（用 | 分隔换行）</label><input class="form-input" id="set-title" placeholder="构建未来|用 AI 重塑|内容与商业"></div>
+              <div class="form-group full"><label class="form-label">副标题描述</label><textarea class="form-textarea" id="set-desc" style="min-height:70px;"></textarea></div>
+            </div>
+            <div class="hero-preview">
+              <div class="hero-preview-content">
+                <div class="preview-h1" id="preview-title">构建未来</div>
+                <div class="preview-desc" id="preview-desc">副标题预览</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:20px;" class="hero-editor">
+            <h3 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:20px;">联系信息</h3>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">微信号</label><input class="form-input" id="set-wechat" placeholder="微信号"></div>
+              <div class="form-group"><label class="form-label">邮箱</label><input class="form-input" id="set-email" placeholder="hi@zhao.dev"></div>
+              <div class="form-group"><label class="form-label">B站/抖音</label><input class="form-input" id="set-bilibili" placeholder="频道名称"></div>
+              <div class="form-group"><label class="form-label">GitHub</label><input class="form-input" id="set-github" placeholder="用户名"></div>
+              <div class="form-group full"><label class="form-label">合作联系副标题</label><input class="form-input" id="set-contact-sub" placeholder="欢迎洽谈 AI 工具合作..."></div>
+            </div>
+          </div>
+          <div style="margin-top:20px;" class="hero-editor">
+            <h3 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:20px;">跑马灯标签</h3>
+            <textarea class="form-textarea" id="set-marquee" placeholder="每行一个标签&#10;AI 应用开发&#10;自媒体创作&#10;电商运营"></textarea>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Article Modal -->
+<div class="modal-overlay" id="article-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="article-modal-title">新建文章</h3>
+      <button class="modal-close" onclick="closeModal('article-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label class="form-label">文章标题 *</label><input class="form-input" id="a-title" placeholder="输入文章标题"></div>
+        <div class="form-group"><label class="form-label">分类</label>
+          <select class="form-select" id="a-category"><option>AI工具</option><option>自媒体</option><option>电商</option><option>技术</option><option>其他</option></select></div>
+        <div class="form-group"><label class="form-label">状态</label>
+          <select class="form-select" id="a-status"><option value="published">已发布</option><option value="draft">草稿</option></select></div>
+        <div class="form-group full"><label class="form-label">摘要描述</label><textarea class="form-textarea" id="a-desc" placeholder="简短描述这篇文章的内容..."></textarea></div>
+        <div class="form-group full"><label class="form-label">封面图片链接（可选）</label><input class="form-input" id="a-cover" placeholder="https://..."></div>
+        <div class="form-group"><label class="form-label">标签（逗号分隔）</label><input class="form-input" id="a-tags" placeholder="AI,工具,教程"></div>
+        <div class="form-group"><label class="form-label">外部链接（可选）</label><input class="form-input" id="a-link" placeholder="https://..."></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('article-modal')">取消</button>
+      <button class="btn-save" onclick="saveArticle()">保存发布</button>
+    </div>
+  </div>
+</div>
+
+<!-- Video Modal -->
+<div class="modal-overlay" id="video-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="video-modal-title">添加视频</h3>
+      <button class="modal-close" onclick="closeModal('video-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label class="form-label">视频标题 *</label><input class="form-input" id="v-title" placeholder="输入视频标题"></div>
+        <div class="form-group"><label class="form-label">平台</label>
+          <select class="form-select" id="v-platform"><option>B站</option><option>抖音</option><option>YouTube</option><option>小红书</option><option>视频号</option></select></div>
+        <div class="form-group"><label class="form-label">分类</label>
+          <select class="form-select" id="v-category"><option>AI</option><option>电商</option><option>教程</option><option>评测</option><option>其他</option></select></div>
+        <div class="form-group full"><label class="form-label">视频链接</label><input class="form-input" id="v-url" placeholder="https://www.bilibili.com/video/..."></div>
+        <div class="form-group full"><label class="form-label">封面图链接（可选）</label><input class="form-input" id="v-cover" placeholder="https://..."></div>
+        <div class="form-group"><label class="form-label">时长（如 12:34）</label><input class="form-input" id="v-duration" placeholder="08:30"></div>
+        <div class="form-group"><label class="form-label">状态</label>
+          <select class="form-select" id="v-status"><option value="published">已发布</option><option value="draft">草稿</option></select></div>
+        <div class="form-group full"><label class="form-label">简介</label><textarea class="form-textarea" id="v-desc" placeholder="视频简介..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('video-modal')">取消</button>
+      <button class="btn-save" onclick="saveVideo()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var db = {
+  articles: [],
+  videos: [],
+  settings: {
+    tag: '技术开发者 & 内容创作者',
+    title: '构建未来|用 AI 重塑|内容与商业',
+    desc: '技术出身，深耕 AI 工具应用与自媒体创作，同步布局电商赛道。用开发者思维做内容，用产品视角做商业。',
+    wechat: '', email: 'hi@zhao.dev', bilibili: '', github: '',
+    contactSub: '欢迎洽谈 AI 工具合作、内容联创、电商资源互换',
+    marquee: 'AI 应用开发\n自媒体创作\n电商运营\n内容变现\n技术博主\nAI 工具评测'
+  }
+};
+
+var editingArticleId = null, editingVideoId = null;
+
+function loadData() {
+  try {
+    var d = localStorage.getItem('zhao_cms');
+    if (d) db = JSON.parse(d);
+  } catch(e) {}
+  applySettings();
+  renderMarquee();
+  renderFrontArticles();
+  renderFrontVideos();
+  renderContactGrid();
+}
+
+function saveData() {
+  try { localStorage.setItem('zhao_cms', JSON.stringify(db)); } catch(e) {}
+}
+
+function enterAdmin() {
+  document.getElementById('site-view').classList.remove('active');
+  document.getElementById('admin-view').classList.add('active');
+  loadSettingsForm();
+  renderArticleTable();
+  renderVideoTable();
+  updateStats();
+}
+
+function exitAdmin() {
+  document.getElementById('admin-view').classList.remove('active');
+  document.getElementById('site-view').classList.add('active');
+  applySettings();
+  renderMarquee();
+  renderFrontArticles();
+  renderFrontVideos();
+  renderContactGrid();
+}
+
+function showPanel(name) {
+  document.querySelectorAll('.admin-panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.admin-nav a').forEach(function(a){a.classList.remove('active');});
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+}
+
+function applySettings() {
+  var s = db.settings;
+  document.getElementById('site-tag').textContent = s.tag || '';
+  var titleEl = document.getElementById('site-hero-title');
+  var parts = (s.title||'').split('|');
+  titleEl.innerHTML = parts.map(function(p,i){
+    return i===0 ? p : '<span class="ghost">'+p+'</span>';
+  }).join('<br>');
+  document.getElementById('site-hero-desc').textContent = s.desc||'';
+  document.getElementById('site-contact-sub').textContent = s.contactSub||'';
+}
+
+function renderMarquee() {
+  var items = (db.settings.marquee||'').split('\n').filter(function(x){return x.trim();});
+  var doubled = items.concat(items);
+  document.getElementById('marquee-track').innerHTML = doubled.map(function(t){
+    return '<div class="marquee-item"><span class="marquee-dot"></span>'+t.trim()+'</div>';
+  }).join('');
+}
+
+function renderFrontArticles() {
+  var pub = db.articles.filter(function(a){return a.status==='published';});
+  var el = document.getElementById('content-list');
+  if (!pub.length) {
+    el.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg><p>暂无内容，前往后台添加文章</p></div>';
+    return;
+  }
+  el.innerHTML = pub.map(function(a){
+    return '<div class="content-card">'
+      +'<div class="card-thumb" style="'+(a.cover?'background-image:url('+a.cover+');background-size:cover;background-position:center':'')+'">'
+      +(!a.cover?'<span class="card-thumb-placeholder">📝</span>':'')
+      +'<div class="card-category-badge">'+(a.category||'文章')+'</div></div>'
+      +'<div class="card-body"><div class="card-title">'+a.title+'</div>'
+      +'<div class="card-desc">'+(a.desc||'')+'</div>'
+      +'<div class="card-meta"><span class="card-date">'+a.date+'</span>'
+      +(a.tags?'<span class="card-tag">'+a.tags.split(',')[0]+'</span>':'')
+      +'</div></div></div>';
+  }).join('');
+}
+
+function renderFrontVideos() {
+  var pub = db.videos.filter(function(v){return v.status==='published';});
+  var el = document.getElementById('video-list');
+  if (!pub.length) {
+    el.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><polygon points="23,7 16,12 23,17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><p>暂无视频，前往后台添加</p></div>';
+    return;
+  }
+  el.innerHTML = pub.map(function(v){
+    return '<div class="video-card" onclick="'+(v.url?'window.open(\''+v.url+'\',\'_blank\')':'')+'\">'
+      +'<div class="video-thumb" style="'+(v.cover?'background-image:url('+v.cover+');background-size:cover;background-position:center':'background:#111')+'">'
+      +(!v.cover?'<span style="font-size:36px;opacity:.25">🎬</span>':'')
+      +'<div class="video-play"><svg viewBox="0 0 16 16"><polygon points="6,3 14,8 6,13"/></svg></div>'
+      +(v.duration?'<div class="video-duration">'+v.duration+'</div>':'')
+      +'</div><div class="video-body"><div class="video-title">'+v.title+'</div>'
+      +'<div class="video-meta"><span>'+(v.platform||'')+'</span><span>'+(v.category||'')+'</span></div>'
+      +'</div></div>';
+  }).join('');
+}
+
+function renderContactGrid() {
+  var s = db.settings;
+  var items = [
+    {platform:'微信', handle: s.wechat||'添加交流'},
+    {platform:'邮箱', handle: s.email||'hi@zhao.dev'},
+    {platform:'B站/抖音', handle: s.bilibili||'关注频道'}
+  ];
+  document.getElementById('contact-grid').innerHTML = items.map(function(c){
+    return '<div class="contact-item"><div class="contact-platform">'+c.platform+'</div><div class="contact-handle">'+c.handle+'</div></div>';
+  }).join('');
+}
+
+function renderArticleTable(filter) {
+  filter = filter || '';
+  var list = db.articles.filter(function(a){return !filter||a.title.indexOf(filter)>=0||a.category.indexOf(filter)>=0;});
+  var tbody = document.getElementById('article-tbody');
+  var empty = document.getElementById('article-empty');
+  document.getElementById('article-count').textContent = '('+db.articles.length+')';
+  if (!list.length) { tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = list.map(function(a){
+    return '<tr><td><div class="td-title">'
+      +(a.cover?'<img src="'+a.cover+'" class="thumb-preview" style="display:block">':'<div class="thumb-preview">📝</div>')
+      +'<div><div class="td-title-text">'+a.title+'</div><div class="td-title-sub">'+(a.tags||'')+'</div></div>'
+      +'</div></td><td><span class="cat-chip">'+a.category+'</span></td>'
+      +'<td><span class="status-badge '+(a.status==='published'?'status-pub':'status-draft')+'">'+(a.status==='published'?'已发布':'草稿')+'</span></td>'
+      +'<td>'+a.date+'</td>'
+      +'<td><div class="row-actions"><button class="btn-edit" onclick="editArticle(\''+a.id+'\')">编辑</button><button class="btn-del" onclick="deleteArticle(\''+a.id+'\')">删除</button></div></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function renderVideoTable(filter) {
+  filter = filter || 'all';
+  var list = filter==='all' ? db.videos : db.videos.filter(function(v){return v.category===filter;});
+  var tbody = document.getElementById('video-tbody');
+  var empty = document.getElementById('video-empty');
+  document.getElementById('video-count').textContent = '('+db.videos.length+')';
+  if (!list.length) { tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = list.map(function(v){
+    return '<tr><td><div class="td-title">'
+      +(v.cover?'<img src="'+v.cover+'" class="thumb-preview" style="display:block">':'<div class="thumb-preview">🎬</div>')
+      +'<div><div class="td-title-text">'+v.title+'</div><div class="td-title-sub">'+(v.desc||'')+'</div></div>'
+      +'</div></td><td>'+(v.platform||'-')+'</td><td><span class="cat-chip">'+(v.category||'')+'</span></td>'
+      +'<td>'+(v.duration||'-')+'</td>'
+      +'<td><span class="status-badge '+(v.status==='published'?'status-pub':'status-draft')+'">'+(v.status==='published'?'已发布':'草稿')+'</span></td>'
+      +'<td><div class="row-actions"><button class="btn-edit" onclick="editVideo(\''+v.id+'\')">编辑</button><button class="btn-del" onclick="deleteVideo(\''+v.id+'\')">删除</button></div></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function updateStats() {
+  document.getElementById('stat-articles').textContent = db.articles.length;
+  document.getElementById('stat-videos').textContent = db.videos.length;
+}
+
+function filterArticles(v) { renderArticleTable(v); }
+function filterVideos(v, btn) {
+  document.querySelectorAll('.admin-tab').forEach(function(t){t.classList.remove('active');});
+  btn.classList.add('active');
+  renderVideoTable(v);
+}
+
+function openArticleModal(id) {
+  editingArticleId = id || null;
+  document.getElementById('article-modal-title').textContent = id ? '编辑文章' : '新建文章';
+  if (id) {
+    var a = db.articles.find(function(x){return x.id===id;});
+    if (a) {
+      document.getElementById('a-title').value = a.title;
+      document.getElementById('a-category').value = a.category;
+      document.getElementById('a-status').value = a.status;
+      document.getElementById('a-desc').value = a.desc||'';
+      document.getElementById('a-cover').value = a.cover||'';
+      document.getElementById('a-tags').value = a.tags||'';
+      document.getElementById('a-link').value = a.link||'';
+    }
+  } else {
+    ['a-title','a-desc','a-cover','a-tags','a-link'].forEach(function(id){document.getElementById(id).value='';});
+    document.getElementById('a-category').value = 'AI工具';
+    document.getElementById('a-status').value = 'published';
+  }
+  document.getElementById('article-modal').classList.add('open');
+}
+
+function openVideoModal(id) {
+  editingVideoId = id || null;
+  document.getElementById('video-modal-title').textContent = id ? '编辑视频' : '添加视频';
+  if (id) {
+    var v = db.videos.find(function(x){return x.id===id;});
+    if (v) {
+      document.getElementById('v-title').value = v.title;
+      document.getElementById('v-platform').value = v.platform||'B站';
+      document.getElementById('v-category').value = v.category||'AI';
+      document.getElementById('v-url').value = v.url||'';
+      document.getElementById('v-cover').value = v.cover||'';
+      document.getElementById('v-duration').value = v.duration||'';
+      document.getElementById('v-status').value = v.status;
+      document.getElementById('v-desc').value = v.desc||'';
+    }
+  } else {
+    ['v-title','v-url','v-cover','v-duration','v-desc'].forEach(function(id){document.getElementById(id).value='';});
+    document.getElementById('v-platform').value = 'B站';
+    document.getElementById('v-category').value = 'AI';
+    document.getElementById('v-status').value = 'published';
+  }
+  document.getElementById('video-modal').classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function saveArticle() {
+  var title = document.getElementById('a-title').value.trim();
+  if (!title) { showToast('请输入文章标题'); return; }
+  var data = {
+    id: editingArticleId || ('a_'+Date.now()),
+    title: title,
+    category: document.getElementById('a-category').value,
+    status: document.getElementById('a-status').value,
+    desc: document.getElementById('a-desc').value,
+    cover: document.getElementById('a-cover').value,
+    tags: document.getElementById('a-tags').value,
+    link: document.getElementById('a-link').value,
+    date: new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'})
+  };
+  if (editingArticleId) {
+    var i = db.articles.findIndex(function(a){return a.id===editingArticleId;});
+    if (i > -1) db.articles[i] = Object.assign(db.articles[i], data);
+  } else {
+    db.articles.unshift(data);
+  }
+  saveData(); renderArticleTable(); updateStats(); closeModal('article-modal');
+  showToast(editingArticleId ? '文章已更新 ✓' : '文章已发布 ✓');
+}
+
+function saveVideo() {
+  var title = document.getElementById('v-title').value.trim();
+  if (!title) { showToast('请输入视频标题'); return; }
+  var data = {
+    id: editingVideoId || ('v_'+Date.now()),
+    title: title,
+    platform: document.getElementById('v-platform').value,
+    category: document.getElementById('v-category').value,
+    url: document.getElementById('v-url').value,
+    cover: document.getElementById('v-cover').value,
+    duration: document.getElementById('v-duration').value,
+    status: document.getElementById('v-status').value,
+    desc: document.getElementById('v-desc').value,
+    date: new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'})
+  };
+  if (editingVideoId) {
+    var i = db.videos.findIndex(function(v){return v.id===editingVideoId;});
+    if (i > -1) db.videos[i] = Object.assign(db.videos[i], data);
+  } else {
+    db.videos.unshift(data);
+  }
+  saveData(); renderVideoTable(); updateStats(); closeModal('video-modal');
+  showToast(editingVideoId ? '视频已更新 ✓' : '视频已添加 ✓');
+}
+
+function editArticle(id) { showPanel('articles'); openArticleModal(id); }
+function editVideo(id) { showPanel('videos'); openVideoModal(id); }
+
+function deleteArticle(id) {
+  if (!confirm('确定删除这篇文章？')) return;
+  db.articles = db.articles.filter(function(a){return a.id!==id;});
+  saveData(); renderArticleTable(); updateStats(); showToast('已删除');
+}
+function deleteVideo(id) {
+  if (!confirm('确定删除这个视频？')) return;
+  db.videos = db.videos.filter(function(v){return v.id!==id;});
+  saveData(); renderVideoTable(); updateStats(); showToast('已删除');
+}
+
+function loadSettingsForm() {
+  var s = db.settings;
+  document.getElementById('set-tag').value = s.tag||'';
+  document.getElementById('set-title').value = s.title||'';
+  document.getElementById('set-desc').value = s.desc||'';
+  document.getElementById('set-wechat').value = s.wechat||'';
+  document.getElementById('set-email').value = s.email||'';
+  document.getElementById('set-bilibili').value = s.bilibili||'';
+  document.getElementById('set-github').value = s.github||'';
+  document.getElementById('set-contact-sub').value = s.contactSub||'';
+  document.getElementById('set-marquee').value = s.marquee||'';
+  updateHeroPreview();
+}
+
+function updateHeroPreview() {
+  var t = document.getElementById('set-title').value||'';
+  var d = document.getElementById('set-desc').value||'';
+  var parts = t.split('|');
+  document.getElementById('preview-title').innerHTML = parts.map(function(p,i){
+    return i===0 ? '<em>'+p+'</em>' : '<span style="opacity:.4">'+p+'</span>';
+  }).join(' ');
+  document.getElementById('preview-desc').textContent = d;
+}
+
+document.addEventListener('input', function(e) {
+  if (e.target.id==='set-title'||e.target.id==='set-desc') updateHeroPreview();
+});
+
+function saveSettings() {
+  db.settings = {
+    tag: document.getElementById('set-tag').value,
+    title: document.getElementById('set-title').value,
+    desc: document.getElementById('set-desc').value,
+    wechat: document.getElementById('set-wechat').value,
+    email: document.getElementById('set-email').value,
+    bilibili: document.getElementById('set-bilibili').value,
+    github: document.getElementById('set-github').value,
+    contactSub: document.getElementById('set-contact-sub').value,
+    marquee: document.getElementById('set-marquee').value
+  };
+  saveData(); showToast('设置已保存 ✓');
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');}, 2500);
+}
+
+document.querySelectorAll('.modal-overlay').forEach(function(o){
+  o.addEventListener('click', function(e){if(e.target===o)o.classList.remove('open');});
+});
+
+loadData();
+</script>
+</body>
+</html>
